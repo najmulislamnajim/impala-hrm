@@ -1,7 +1,8 @@
-/** Fills the local database with demo data. It clears every table first, so it only runs against a local database. */
+/** Fills the database with demo data. It clears every table of this app first, so another machine has to be named in SEED_HOST. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { sql } from "drizzle-orm";
+import { getTableName, is, sql } from "drizzle-orm";
+import { PgTable } from "drizzle-orm/pg-core";
 import * as t from "@/db";
 import { db, pool } from "@/db";
 import { addDays, addMonths, daysBetween, eachDay, instant, lastMonths, monthOf, monthStart, today, weekday, weekStart } from "@/lib/dates";
@@ -18,8 +19,12 @@ import { saveSetting } from "@/server/settings";
 import { PEOPLE } from "./seed/people";
 import { COURSES, KNOWLEDGE, LETTERS, POLICIES } from "./seed/text";
 
-const host = new URL(process.env.DATABASE_URL!).hostname;
-if (!["localhost", "127.0.0.1", "::1"].includes(host)) throw new Error("The seed clears every table, so it only runs on a local database.");
+const target = new URL(process.env.DATABASE_URL!);
+const host = target.hostname.replace(/^\[|\]$/g, "");
+if (!["localhost", "127.0.0.1", "::1"].includes(host) && process.env.SEED_HOST !== host) {
+  console.error(`The seed clears every Impala HRM table, and this database is on another machine:\n  ${host}, database ${target.pathname.slice(1)}\nIf you are sure nothing in it matters, run:\n  SEED_HOST=${host} npm run db:seed`);
+  process.exit(1);
+}
 const PASSWORD = process.env.SEED_PASSWORD;
 if (!PASSWORD) throw new Error("Set SEED_PASSWORD in .env.local first.");
 
@@ -36,8 +41,9 @@ const by = <T, K extends keyof T>(rows: T[], key: K) => new Map(rows.map((r) => 
 /** The next working day at head office, on or after a date. */
 const workday = (d: string) => (weekday(d) === 5 ? addDays(d, 2) : weekday(d) === 6 ? addDays(d, 1) : d);
 
-const tables = await db.execute<{ name: string }>(sql`select tablename as name from pg_tables where schemaname = 'public'`);
-await db.execute(sql.raw(`truncate ${tables.rows.map((r) => `"${r.name}"`).join(", ")} cascade`));
+// Only this app's tables, in case the database holds something else too.
+const tables = Object.values(t).filter((x) => is(x, PgTable)).map((x) => `"${getTableName(x)}"`);
+await db.execute(sql.raw(`truncate ${tables.join(", ")}`));
 
 /* ---------- company ---------- */
 await saveSetting("company", { name: "Radiant group", tagline: "People, pay and care in one place", address: "SKS Tower, Mohakhali, Dhaka 1206", noticeDays: 60 });

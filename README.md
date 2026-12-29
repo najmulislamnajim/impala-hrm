@@ -21,7 +21,9 @@ Open http://localhost:3000.
 
 To use another Postgres server, change `DATABASE_URL` in `.env.local` and run `npm run db:migrate`. The format is `postgresql://USER:PASSWORD@HOST:PORT/DATABASE`. Write special characters in the password as URL codes, for example `@` as `%40`.
 
-> `npm run db:seed` **clears every table** before it adds the sample data. It only runs on a local database.
+> `npm run db:seed` **clears every Impala HRM table** before it adds the sample data. For a database on another machine it asks you to name the host: `SEED_HOST=db.example.com npm run db:seed`.
+>
+> The demo password in `.env.example` is public. Set your own `SEED_PASSWORD` before you seed a server that other people can reach.
 
 ## Demo accounts
 
