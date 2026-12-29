@@ -271,8 +271,10 @@ await db.insert(t.policyAcks).values(policyRows.filter((p) => p.status === "publ
 await db.insert(t.usefulLinks).values([{ title: "National Board of Revenue", url: "https://nbr.gov.bd", category: "Tax", description: "Tax returns and e-TIN", pinned: true }, { title: "Department of Inspection for Factories", url: "https://dife.gov.bd", category: "Labour law", description: "Factory licences and inspections" }, { title: "Bangladesh Labour Act 2006", url: "http://bdlaws.minlaw.gov.bd", category: "Labour law", description: "Full text of the law", pinned: true }, { title: "Kaan Pete Roi", url: "https://kaanpeteroi.org", category: "Care", description: "Emotional support by phone", pinned: true }]);
 await db.insert(t.signTemplates).values(LETTERS.map(([name, category, body]) => ({ name, category, body, builtin: true })));
 for (const [name, code, extra] of [["Appointment letter", "RG-151", {}], ["Device handover form", "RG-037", {}], ["Increment letter", "RG-121", {}], ["Confirmation letter", "RG-162", {}], ["Transfer letter", "RG-251", { from_company: "Pharmacil", to_company: "Radiant Pharmaceuticals", transfer_date: "1 February 2027" }]] as const) {
-  const r = await sendLetter(name, E(code), E("RG-014"), { ...extra });
-  if (name !== "Appointment letter" && name !== "Confirmation letter") continue;
+  const signed = name === "Appointment letter" || name === "Confirmation letter";
+  // A signed letter was sent the day before it was signed.
+  const r = await sendLetter(name, E(code), E("RG-014"), { ...extra }, "", signed ? instant(ago(7), "10:00") : undefined);
+  if (!signed) continue;
   const signedAt = instant(ago(6), "15:20");
   await db.update(t.signRecipients).set({ status: "signed", signedName: P(code).name, signature: P(code).name, signedAt, ip: "127.0.0.1" }).where(sql`request_id = ${r.id}`);
   await db.update(t.signRequests).set({ status: "completed", completedAt: signedAt }).where(sql`id = ${r.id}`);

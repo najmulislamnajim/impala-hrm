@@ -197,6 +197,11 @@ describe("work flows", () => {
       assert.deepEqual([c.share!.members, c.share!.each], [p.members, p.each], c.name);
     }
   });
+  test("no document was signed before it was sent", async () => {
+    const { rows, stats } = await as.hr.esign.list();
+    assert.ok(stats.completed > 0 && stats.hours > 0);
+    for (const r of rows) if (r.completedAt) assert.ok(r.completedAt > r.sentAt!, r.title);
+  });
   test("changes are written to the audit trail", async () => {
     const { rows } = await as.hr.admin.audit({ q: "Test notice" });
     assert.ok(rows.length > 0);

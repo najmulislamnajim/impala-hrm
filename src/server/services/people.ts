@@ -88,14 +88,14 @@ export async function mergeFields(employeeId: string, extra: Record<string, stri
 }
 export const fill = (body: string, values: Record<string, string>) => body.replace(/\{\{\s*(\w+)\s*\}\}/g, (all, key: string) => values[key] ?? all);
 
-export async function sendLetter(templateName: string, employeeId: string, senderId: string | null, extra: Record<string, string> = {}, subject = "") {
+export async function sendLetter(templateName: string, employeeId: string, senderId: string | null, extra: Record<string, string> = {}, subject = "", sentAt = new Date()) {
   const t = one(await db.select().from(signTemplates).where(eq(signTemplates.name, templateName)), `Template "${templateName}"`);
   const values = await mergeFields(employeeId, extra);
   const { sha256 } = await import("../crypto");
   const body = fill(t.body, values);
-  const [r] = await db.insert(signRequests).values({ templateId: t.id, title: `${t.name}: ${values.name}`, subject: subject || `Please sign: ${t.name}`, message: "Please read the document and sign it.", body, aboutId: employeeId, createdById: senderId, status: "sent", sentAt: new Date(), dueOn: addDays(today(), 7), hash: sha256(body) }).returning();
+  const [r] = await db.insert(signRequests).values({ templateId: t.id, title: `${t.name}: ${values.name}`, subject: subject || `Please sign: ${t.name}`, message: "Please read the document and sign it.", body, aboutId: employeeId, createdById: senderId, status: "sent", createdAt: sentAt, sentAt, dueOn: addDays(today(), 7), hash: sha256(body) }).returning();
   await db.insert(signRecipients).values({ requestId: r.id, employeeId, name: values.name, email: values.email, status: "pending" });
-  await db.insert(signEvents).values({ requestId: r.id, actor: senderId ? (await getEmployee(senderId)).name : "Automation", action: "Sent", detail: `To ${values.name}` });
+  await db.insert(signEvents).values({ requestId: r.id, at: sentAt, actor: senderId ? (await getEmployee(senderId)).name : "Automation", action: "Sent", detail: `To ${values.name}` });
   await notify(employeeId, { kind: "sign", title: `Please sign: ${t.name}`, body: `Due ${fmtDay(r.dueOn)}`, href: `/esign/${r.id}` });
   return r;
 }
