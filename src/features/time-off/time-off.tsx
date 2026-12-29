@@ -101,7 +101,7 @@ function TeamCalendar({ types }: { types: LeaveType[] }) {
         const here = away.data?.filter((a) => a.from <= d && a.to >= d) ?? [];
         return (
           <>
-            {h && <span className="truncate rounded-md bg-ink px-1.5 py-0.5 font-medium text-white" title={h.name}>{h.name}</span>}
+            {h && <span className="truncate rounded-md bg-ink px-1.5 py-0.5 font-medium text-ink-foreground" title={h.name}>{h.name}</span>}
             {!h && weekday(d) === 5 && <span className="text-muted-foreground">Weekend</span>}
             {here.slice(0, 3).map((a) => { const t = types.find((x) => x.id === a.typeId); return <span key={a.id} title={`${org.nameOf(a.employeeId)}${t ? `, ${t.name}` : ""}${a.status === "pending" ? ", waiting" : ""}`} className={cn("truncate rounded-md px-1.5 py-0.5 font-medium", tone(t?.color), a.status === "pending" && "opacity-60")}>{org.nameOf(a.employeeId)}</span>; })}
             {here.length > 3 && <span className="text-muted-foreground">+{here.length - 3} more</span>}

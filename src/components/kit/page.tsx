@@ -16,7 +16,7 @@ import { statusTone, tone, type Tone } from "./tone";
 export function Page({ title, about, actions, children }: { title: string; about?: string; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-      <title>{`${title} | Impala HRM`}</title>
+      <title>{`${title} | Impala HRMS`}</title>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-[1.75rem] leading-tight font-bold">{title}</h1>
@@ -110,7 +110,7 @@ export function PageTabs({ tabs, param = "tab" }: { tabs: Tab[]; param?: string 
       <div className="no-scrollbar no-print -mx-1 overflow-x-auto px-1 pb-1">
         <TabsList className="h-10! rounded-xl border bg-card p-1 shadow-card">
           {shown.map((t) => (
-            <TabsTrigger key={t.key} value={t.key} className="rounded-lg px-3.5 data-active:bg-ink! data-active:text-white!">
+            <TabsTrigger key={t.key} value={t.key} className="rounded-lg px-3.5 data-active:bg-ink! data-active:text-ink-foreground!">
               {t.name}
               {t.count ? <span className="rounded-full bg-pink px-1.5 text-[11px] font-bold text-pink-ink">{t.count}</span> : null}
             </TabsTrigger>

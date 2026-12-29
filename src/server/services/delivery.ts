@@ -28,7 +28,7 @@ export async function deliverOutbox() {
     const hook = m.channel === "email" ? null : await connection(m.channel);
     if (m.channel === "email" ? !mail : !hook) { out.waiting++; continue; }
     try {
-      if (m.channel === "email") await mail!.sendMail({ from: process.env.MAIL_FROM ?? "Impala HRM <hr@localhost>", to: m.recipient, subject: m.subject, text: m.body });
+      if (m.channel === "email") await mail!.sendMail({ from: process.env.MAIL_FROM ?? "Impala HRMS <hr@localhost>", to: m.recipient, subject: m.subject, text: m.body });
       else await postWebhook(m.channel, hook!.webhookUrl, m.subject, m.body);
       await db.update(outbox).set({ status: "sent", sentAt: new Date(), error: null }).where(eq(outbox.id, m.id));
       out.sent++;

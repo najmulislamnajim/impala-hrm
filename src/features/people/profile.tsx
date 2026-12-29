@@ -32,7 +32,7 @@ export default function ProfilePage({ params }: { params: Promise<{ id: string }
     <Load q={q}>
       {({ basic: b, detail: d, pay }) => (
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
-          <title>{`${b.name} | Impala HRM`}</title>
+          <title>{`${b.name} | Impala HRMS`}</title>
           <section className="overflow-hidden rounded-3xl border bg-card shadow-card">
             <div className="bg-aurora h-24" />
             <div className="flex flex-wrap items-end gap-4 px-6 pb-5">

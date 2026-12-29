@@ -1,4 +1,4 @@
-# Impala HRM
+# Impala HRMS
 
 A people platform for a group of companies in Bangladesh: HR, time, growth, hiring, pay, care and IT in one place.
 

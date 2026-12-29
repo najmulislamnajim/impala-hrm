@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   ]);
   const timed = (uid: string, title: string, at: Date, min: number, url = "") => ["BEGIN:VEVENT", `UID:${uid}@impala-hrm`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(new Date(at.getTime() + min * 60_000))}`, `SUMMARY:${esc(title)}`, ...(url ? [`URL:${url}`] : []), "END:VEVENT"];
   const allDay = (uid: string, title: string, a: string, b: string) => ["BEGIN:VEVENT", `UID:${uid}@impala-hrm`, `DTSTAMP:${stamp(new Date())}`, `DTSTART;VALUE=DATE:${flat(a)}`, `DTEND;VALUE=DATE:${flat(addDays(b, 1))}`, `SUMMARY:${esc(title)}`, "END:VEVENT"];
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Impala HRM//EN", "X-WR-CALNAME:Impala HRM",
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Impala HRM//EN", "X-WR-CALNAME:Impala HRMS",
     ...ms.filter((m) => m.hostId === v.id || m.participantIds.includes(v.id)).flatMap((m) => timed(m.id, m.title, m.startsAt, m.durationMin, m.joinUrl)),
     ...is.filter((i) => i.interviewerIds.includes(v.id)).flatMap((i) => timed(i.id, "Interview", i.startsAt, i.durationMin, i.joinUrl)),
     ...ls.flatMap(({ l, name }) => allDay(l.id, name, l.from, l.to)), ...hs.flatMap((h) => allDay(h.id, h.name, h.date, h.date)), "END:VCALENDAR"];

@@ -25,7 +25,7 @@ export function MonthGrid({ month, cell, onDay }: { month: string; cell: (day: s
         {Array.from({ length: (weekday(first) + 1) % 7 }, (_, i) => <div key={i} className="border-r border-b bg-muted/30" />)}
         {eachDay(first, monthEnd(month)).map((d) => (
           <div key={d} onClick={onDay && (() => onDay(d))} className={cn("min-h-24 min-w-0 border-r border-b p-1.5 text-xs", onDay && "cursor-pointer hover:bg-secondary")}>
-            <span className={cn("mb-1 inline-grid size-6 place-items-center rounded-full font-semibold", d === today() && "bg-primary text-white")}>{Number(d.slice(8))}</span>
+            <span className={cn("mb-1 inline-grid size-6 place-items-center rounded-full font-semibold", d === today() && "bg-primary text-primary-foreground")}>{Number(d.slice(8))}</span>
             <div className="flex flex-col gap-1">{cell(d)}</div>
           </div>
         ))}

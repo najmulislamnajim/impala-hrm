@@ -35,7 +35,7 @@ export default function CompanyPage({ params }: { params: Promise<{ id: string }
         const addDepartment = manage && <FormButton size="sm" title={`Add departments to ${c.short}`} columns={1} submit="Add" fields={[...(otherDepts.length ? [{ name: "departmentIds", label: "From the group's list", type: "multi" as const, options: otherDepts }] : []), { name: "names", label: "New departments", type: "tags", placeholder: "Type a name and press Enter" }]} onSubmit={(v) => addDepts.mutateAsync({ companyId: c.id, departmentIds: v.departmentIds ?? [], names: v.names })}><Plus />Add departments</FormButton>;
         return (
           <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5">
-            <title>{`${c.name} | Impala HRM`}</title>
+            <title>{`${c.name} | Impala HRMS`}</title>
             <Button asChild variant="ghost" size="sm" className="w-fit"><Link href="/companies"><ArrowLeft />All companies</Link></Button>
             <section className="flex flex-wrap items-start gap-4 rounded-3xl border bg-card p-6 shadow-card">
               <span className="grid size-14 place-items-center rounded-2xl bg-lavender text-lavender-ink"><Building2 className="size-6" /></span>

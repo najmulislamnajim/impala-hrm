@@ -175,7 +175,7 @@ async function probe(key: IntegrationKey): Promise<{ ok: boolean; message: strin
   try {
     const c = (await connection(key)) ?? fail("Not connected.");
     if (key === "slack" || key === "teams") {
-      await postWebhook(key, c.webhookUrl, "Impala HRM is connected", "Notices will arrive here.");
+      await postWebhook(key, c.webhookUrl, "Impala HRMS is connected", "Notices will arrive here.");
       message = "Test message delivered";
     } else if (key === "google") { await googleToken(c); message = "Signed in to Google"; }
     else if (key === "entra") { await microsoftToken(c); message = "Signed in to Microsoft"; }

@@ -21,7 +21,7 @@ function Import({ people, onClose }: { people: Found; onClose: () => void }) {
   const go = api.tech.importPeople.useMutation({ onSuccess: onClose });
   const flip = (e: string) => setPick((s) => { const n = new Set(s); if (!n.delete(e)) n.add(e); return n; });
   return (
-    <Modal open wide onClose={onClose} title={`${plural(people.length, "person", "people")} not in Impala HRM yet`}>
+    <Modal open wide onClose={onClose} title={`${plural(people.length, "person", "people")} not in Impala HRMS yet`}>
       <ul className="thin-scroll max-h-72 divide-y overflow-y-auto rounded-xl border">{people.map((p) => <li key={p.email}><label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted"><Checkbox checked={pick.has(p.email)} onCheckedChange={() => flip(p.email)} /><span className="flex-1 font-medium">{p.name}<span className="block text-xs font-normal text-muted-foreground">{p.email}</span></span>{p.title}</label></li>)}</ul>
       <FormButton disabled={!pick.size} title={`Add ${plural(pick.size, "person", "people")}`} columns={1} submit="Add them" fields={[place.company, place.department, place.site]} onSubmit={(v) => go.mutateAsync({ people: people.filter((p) => pick.has(p.email)).map((p) => ({ ...p, title: p.title.slice(0, 200) })), companyId: v.companyId, departmentId: v.departmentId, siteId: v.siteId })}><UserPlus />Add {pick.size} as employees</FormButton>
     </Modal>

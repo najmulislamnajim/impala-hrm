@@ -2,6 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import { AppWindow, Award, BadgeCheck, BarChart3, Bot, Building2, CalendarDays, CalendarRange, ClipboardList, Clock, Factory, FileSignature, FileText, FolderOpen, GraduationCap, Handshake, HeartPulse, Home, Laptop, LineChart, MessagesSquare, Plug, Receipt, Scale, Settings, ShieldCheck, Sparkles, Star, Target, Timer, UserPlus, Users, Wallet, Workflow, Zap } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
 
+/** Remembers a menu that is folded to icons. */
+export const MENU_COOKIE = "impala_menu";
+
 export type NavItem = { href: string; name: string; icon: LucideIcon; needs?: Permission[]; /** Can't be turned off in Admin. */ fixed?: boolean };
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "", items: [{ href: "/", name: "Home", icon: Home, fixed: true }, { href: "/assistant", name: "AI assistant", icon: Sparkles }] },

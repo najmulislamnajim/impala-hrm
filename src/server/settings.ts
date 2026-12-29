@@ -3,7 +3,7 @@ import { db, settings } from "@/db";
 
 /** Defaults for every settings group. A saved value replaces the matching fields. */
 export const DEFAULTS = {
-  company: { name: "Impala HRM", tagline: "People, pay and care in one place", address: "SKS Tower, Mohakhali, Dhaka 1206", noticeDays: 60 },
+  company: { name: "Impala HRMS", tagline: "People, pay and care in one place", address: "SKS Tower, Mohakhali, Dhaka 1206", noticeDays: 60 },
   modules: { off: [] as string[] },
   security: { sessionHours: 72, allowedIps: [] as string[], passwordLogin: true, ssoIssuer: "", ssoClientId: "", ssoClientSecret: "", ssoLabel: "Company SSO" },
   tax: { freeMale: 400000, freeFemale: 450000, bands: [[300000, 10], [400000, 15], [500000, 20], [2000000, 25], [0, 30]] as [number, number][], exemptCap: 500000, minimum: 5000 },

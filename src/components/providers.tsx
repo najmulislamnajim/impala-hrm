@@ -2,6 +2,7 @@
 
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink, TRPCClientError } from "@trpc/client";
+import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { toast } from "sonner";
 import superjson from "superjson";
@@ -29,11 +30,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   });
   const [trpc] = useState(() => api.createClient({ links: [httpBatchLink({ url: "/api/trpc", transformer: superjson, maxURLLength: 6000 })] }));
   return (
-    <api.Provider client={trpc} queryClient={client}>
-      <QueryClientProvider client={client}>
-        <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
-        <Toaster position="bottom-right" />
-      </QueryClientProvider>
-    </api.Provider>
+    // globals.css sets the colour scheme, so that print stays light.
+    <ThemeProvider attribute="class" defaultTheme="light" storageKey="impala-theme" enableColorScheme={false} disableTransitionOnChange>
+      <api.Provider client={trpc} queryClient={client}>
+        <QueryClientProvider client={client}>
+          <TooltipProvider delayDuration={250}>{children}</TooltipProvider>
+          <Toaster position="bottom-right" />
+        </QueryClientProvider>
+      </api.Provider>
+    </ThemeProvider>
   );
 }

@@ -18,7 +18,7 @@ export function ExternalSign({ token }: { token: string }) {
           {(r) => (
             <>
               <div><h1 className="text-2xl font-bold">{r.title}</h1><p className="mt-1 text-sm text-muted-foreground">{r.message}</p></div>
-              <article className="rounded-2xl border bg-card p-8 shadow-card"><Prose text={r.body} /></article>
+              <article className="paper rounded-2xl border bg-card p-8 shadow-card"><Prose text={r.body} /></article>
               {r.open ? <Panel title="Your signature"><SignBox name={r.name} busy={sign.isPending} onSign={(v) => sign.mutateAsync({ token, ...v })} /></Panel> : <Panel><Empty icon={CheckCircle2} title={r.status === "signed" ? "You signed this document" : r.status === "declined" ? "You declined this document" : "This document is closed"} body="You can close this page." /></Panel>}
             </>
           )}

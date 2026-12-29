@@ -2,13 +2,17 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* The product has one light theme, so a dark system setting must not change single controls. */
-@custom-variant dark (&:is(.dark *));
-
-html {
-  color-scheme: light;
+/* Light is the default and each person can choose dark. Paper (documents, payslips) and print always stay light. */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *):not(.paper, .paper *) {
+      @slot;
+    }
+  }
 }
-:root {
+
+:root, .paper {
+  color-scheme: light;
   --radius: 0.75rem;
   --background: #fcfdff;
   --foreground: #09090b;
@@ -19,6 +23,7 @@ html {
   --primary: #6847de;
   --primary-foreground: #ffffff;
   --ink: #09090b;
+  --ink-foreground: #ffffff;
   --secondary: #f5f1ff;
   --secondary-foreground: #4a2cb8;
   --muted: #f5f5f9;
@@ -51,6 +56,58 @@ html {
   --peach-ink: #96410c;
   --violet: #6847de;
   --violet-ink: #ffffff;
+  --scroll: #d9d6e8;
+  --shade: 0 1px 2px rgb(24 16 64 / 0.04), 0 8px 24px -12px rgb(74 44 184 / 0.12);
+}
+
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: #110f1a;
+    --foreground: #f4f3fa;
+    --card: #1a1726;
+    --card-foreground: #f4f3fa;
+    --popover: #1f1b2d;
+    --popover-foreground: #f4f3fa;
+    --primary: #a995ff;
+    --primary-foreground: #17102e;
+    --ink: #f4f3fa;
+    --ink-foreground: #14111f;
+    --secondary: #272138;
+    --secondary-foreground: #cfc2ff;
+    --muted: #242033;
+    --muted-foreground: #aeaac2;
+    --accent: #2b2440;
+    --accent-foreground: #cfc2ff;
+    --destructive: #ff9baa;
+    --success: #4fd18b;
+    --warning: #f0b35a;
+    --border: #302b42;
+    --input: #48425f;
+    --ring: #7f68d9;
+    --chart-1: #9b86ff;
+    --chart-2: #f0a03c;
+    --chart-3: #3fb4ea;
+    --chart-4: #f0699f;
+    --chart-5: #86c93f;
+
+    --mint: #10382f;
+    --mint-ink: #8feeda;
+    --sky: #12344a;
+    --sky-ink: #9fdcff;
+    --yellow: #3d3110;
+    --yellow-ink: #f7da7a;
+    --pink: #471e2a;
+    --pink-ink: #ffb3c0;
+    --lavender: #2f2657;
+    --lavender-ink: #cfc2ff;
+    --peach: #47291a;
+    --peach-ink: #ffc49c;
+    --violet: #a995ff;
+    --violet-ink: #17102e;
+    --scroll: #453f5c;
+    --shade: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  }
 }
 
 @theme inline {
@@ -63,6 +120,7 @@ html {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -100,7 +158,7 @@ html {
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.4);
   --radius-4xl: calc(var(--radius) * 3);
-  --shadow-card: 0 1px 2px rgb(24 16 64 / 0.04), 0 8px 24px -12px rgb(74 44 184 / 0.12);
+  --shadow-card: var(--shade);
 }
 
 @layer base {
@@ -135,12 +193,33 @@ html {
       radial-gradient(700px 320px at 100% -100px, rgb(165 178 255 / 0.35), transparent 70%),
       var(--background);
   }
+  @media screen {
+    .dark .bg-aurora {
+      background:
+        radial-gradient(60% 70% at 12% 18%, #5c2a3a 0%, transparent 70%),
+        radial-gradient(55% 65% at 48% 0%, #4c2261 0%, transparent 70%),
+        radial-gradient(60% 80% at 88% 22%, #2a3274 0%, transparent 70%),
+        linear-gradient(180deg, #33235f 0%, #1a1528 100%);
+    }
+    .dark .bg-app {
+      background:
+        radial-gradient(900px 340px at 18% -120px, rgb(150 70 90 / 0.22), transparent 70%),
+        radial-gradient(900px 380px at 62% -160px, rgb(120 70 200 / 0.26), transparent 70%),
+        radial-gradient(700px 320px at 100% -100px, rgb(70 85 190 / 0.24), transparent 70%),
+        var(--background);
+    }
+  }
+  /* A sheet of paper: a document or payslip that looks the same on screen in both themes. */
+  .paper {
+    background: var(--card);
+    color: var(--foreground);
+  }
   .no-scrollbar {
     scrollbar-width: none;
   }
   .thin-scroll {
     scrollbar-width: thin;
-    scrollbar-color: #d9d6e8 transparent;
+    scrollbar-color: var(--scroll) transparent;
   }
 }
 

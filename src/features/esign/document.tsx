@@ -29,7 +29,7 @@ export default function DocumentPage({ params }: { params: Promise<{ id: string 
           </>
         }>
           <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem] print:block">
-            <article className="rounded-2xl border bg-card p-8 shadow-card sm:p-12 print:border-0 print:p-0 print:shadow-none">
+            <article className="paper rounded-2xl border bg-card p-8 shadow-card sm:p-12 print:border-0 print:p-0 print:shadow-none">
               <Prose text={r.body} className="text-[0.95rem]" />
               <div className="mt-10 grid gap-6 border-t pt-6 sm:grid-cols-2">
                 {r.recipients.map((x) => (

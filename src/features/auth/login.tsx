@@ -29,7 +29,7 @@ export function LoginForm({ error, demo }: { error: string; demo: boolean }) {
           <p className="mt-4 max-w-sm text-base text-ink/75">From the first interview to the last payslip, for office, plant and field teams.</p>
           <ul className="mt-10 flex max-w-sm flex-col gap-3">
             {FLOAT.map(({ icon: Icon, tone, title, text }, i) => (
-              <li key={title} style={{ marginLeft: i * 28 }} className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/75 p-3 shadow-card backdrop-blur">
+              <li key={title} style={{ marginLeft: i * 28 }} className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/75 p-3 dark:border-white/10 dark:bg-card/80 shadow-card backdrop-blur">
                 <span className={`grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>
                 <span><span className="block text-sm font-semibold">{title}</span><span className="block text-xs text-muted-foreground">{text}</span></span>
               </li>

@@ -11,7 +11,7 @@ type Props = { data: Record<string, string | number | null>[]; x: string; series
 const setup = (series: Series[]) => Object.fromEntries(series.map((s, i) => [s.key, { label: s.name, color: COLORS[i] }]));
 /** Counts get whole-number ticks. */
 const whole = (data: Props["data"], series: Series[]) => data.some((d) => series.some((s) => typeof d[s.key] === "number" && !Number.isInteger(d[s.key])));
-const axis = { tickLine: false, axisLine: false, tickMargin: 8, fontSize: 11 } as const;
+const axis = { tick: { fill: "var(--muted-foreground)" }, tickLine: false, axisLine: false, tickMargin: 8, fontSize: 11 } as const;
 const tip = (series: Series[], fmt: (n: number) => string) => (
   <ChartTooltip cursor={{ fill: "var(--secondary)", stroke: "var(--border)" }} content={<ChartTooltipContent formatter={(v, key) => { const i = series.findIndex((s) => s.key === key || s.name === key); return <span className="flex w-full items-center gap-2"><span aria-hidden className="size-2 rounded-full" style={{ background: COLORS[Math.max(0, i)] }} /><span className="text-muted-foreground">{series[i]?.name}</span><span className="ml-auto pl-3 font-semibold text-foreground tabular-nums">{fmt(Number(v))}</span></span>; }} />} />
 );

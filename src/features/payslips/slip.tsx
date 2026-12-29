@@ -39,7 +39,7 @@ export function Slip({ id, onClose }: { id: string; onClose: () => void }) {
           return (
             <>
               <div className="no-print flex justify-between"><div className="flex gap-1" role="group" aria-label="Language">{([["both", "Both"], ["en", "English"], ["bn", "বাংলা"]] as const).map(([k, n]) => <Button key={k} size="sm" variant={lang === k ? "default" : "outline"} onClick={() => setLang(k)}>{n}</Button>)}</div><Button size="sm" variant="outline" onClick={() => window.print()}><Printer />Print or PDF</Button></div>
-              <article className="rounded-2xl border p-6 text-sm">
+              <article className="paper rounded-2xl border p-6 text-sm">
                 <header className="flex items-start justify-between gap-4 border-b pb-4"><div><Logo /><p className="mt-2 font-semibold">{s.company.name}</p><p className="text-xs text-muted-foreground">{s.company.address}</p></div><div className="text-right"><p className="text-lg font-bold">{t("title")}</p><p>{month(s.month)}</p><p className="text-xs text-muted-foreground">{KIND[s.kind][bn ? 1 : 0]}</p>{s.status !== "paid" && <Status value={s.status} />}</div></header>
                 <p className="mt-4 text-base font-bold">{s.employee.name}{s.employee.nameBn && <span className="ml-2 font-normal">{s.employee.nameBn}</span>}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 sm:grid-cols-3">{facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>)}</dl>

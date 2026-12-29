@@ -37,7 +37,7 @@ export function SignBox({ name, busy, onSign }: { name: string; busy: boolean; o
         <canvas
           ref={canvas}
           aria-label="Draw your signature here"
-          className="h-36 w-full touch-none rounded-xl border-2 border-dashed bg-card"
+          className="h-36 w-full touch-none rounded-xl border-2 border-dashed bg-white"
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); last.current = at(e); }}
           onPointerMove={(e) => { if (!last.current) return; const g = canvas.current!.getContext("2d")!; const p = at(e); g.lineWidth = 4; g.lineCap = "round"; g.strokeStyle = "#1b1464"; g.beginPath(); g.moveTo(last.current.x, last.current.y); g.lineTo(p.x, p.y); g.stroke(); last.current = p; setDrawn(true); }}
           onPointerUp={() => { last.current = null; }}
