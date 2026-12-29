@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* The product has one light theme, so a dark system setting must not change single controls. */
+@custom-variant dark (&:is(.dark *));
+
+html {
+  color-scheme: light;
+}
+:root {
+  --radius: 0.75rem;
+  --background: #fcfdff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #6847de;
+  --primary-foreground: #ffffff;
+  --ink: #09090b;
+  --secondary: #f5f1ff;
+  --secondary-foreground: #4a2cb8;
+  --muted: #f5f5f9;
+  --muted-foreground: #5f6072;
+  --accent: #f5f1ff;
+  --accent-foreground: #4a2cb8;
+  --destructive: #c81e3a;
+  --success: #02803d;
+  --warning: #a15800;
+  --border: #e9e8f1;
+  --input: #dcdbe7;
+  --ring: #a08bf0;
+  --chart-1: #6847de;
+  --chart-2: #d97706;
+  --chart-3: #0e8fc7;
+  --chart-4: #be185d;
+  --chart-5: #4d9a00;
+
+  --mint: #d3fbf2;
+  --mint-ink: #046252;
+  --sky: #d9f2ff;
+  --sky-ink: #0a5a80;
+  --yellow: #fff3ba;
+  --yellow-ink: #7a4e00;
+  --pink: #ffdfe2;
+  --pink-ink: #a01631;
+  --lavender: #ebe6ff;
+  --lavender-ink: #4a2cb8;
+  --peach: #ffe6d3;
+  --peach-ink: #96410c;
+  --violet: #6847de;
+  --violet-ink: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-yellow: var(--yellow);
+  --color-yellow-ink: var(--yellow-ink);
+  --color-pink: var(--pink);
+  --color-pink-ink: var(--pink-ink);
+  --color-lavender: var(--lavender);
+  --color-lavender-ink: var(--lavender-ink);
+  --color-peach: var(--peach);
+  --color-peach-ink: var(--peach-ink);
+  --font-sans: var(--font-jakarta), var(--font-bangla), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.4);
+  --radius-4xl: calc(var(--radius) * 3);
+  --shadow-card: 0 1px 2px rgb(24 16 64 / 0.04), 0 8px 24px -12px rgb(74 44 184 / 0.12);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    word-spacing: 0.05em;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  /* The soft coral to violet to periwinkle light behind the brand areas. */
+  .bg-aurora {
+    background:
+      radial-gradient(60% 70% at 12% 18%, #ffb3a7 0%, transparent 70%),
+      radial-gradient(55% 65% at 48% 0%, #e58bf0 0%, transparent 70%),
+      radial-gradient(60% 80% at 88% 22%, #8f9bff 0%, transparent 70%),
+      linear-gradient(180deg, #b894ff 0%, #f1eaff 100%);
+  }
+  .bg-app {
+    background:
+      radial-gradient(900px 340px at 18% -120px, rgb(255 190 178 / 0.35), transparent 70%),
+      radial-gradient(900px 380px at 62% -160px, rgb(205 165 255 / 0.38), transparent 70%),
+      radial-gradient(700px 320px at 100% -100px, rgb(165 178 255 / 0.35), transparent 70%),
+      var(--background);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #d9d6e8 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  .no-print, [data-slot="dialog-overlay"], [data-slot="dialog-close"] { display: none !important; }
+  /* With a dialog open, only the dialog is printed. */
+  body:has([data-slot="dialog-content"]) > :not([data-slot="dialog-content"]):not(:has([data-slot="dialog-content"])) { display: none !important; }
+  [data-slot="dialog-content"] { position: static !important; transform: none !important; translate: none !important; width: 100% !important; max-width: none !important; max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; }
+}
+
+@keyframes breathe { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.1); } }
