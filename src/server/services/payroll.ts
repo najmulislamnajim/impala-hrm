@@ -1,6 +1,6 @@
 import { and, eq, gte, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { attendanceDays, benefitEnrolments, benefits, companies, db, employees, expenses, leaveRequests, leaveTypes, loans, overtimeRequests, payrollHistory, payrollRuns, payslips, type RunKind, type RunTotals } from "@/db";
-import { festivalBonus, payslip, profitShare, type MonthFacts } from "@/lib/bd-pay";
+import { festivalBonus, payslip, profitShare, sharesProfit, type MonthFacts } from "@/lib/bd-pay";
 import { addMonths, daysBetween, fmtMonth, monthEnd, monthStart, today } from "@/lib/dates";
 import { sum } from "@/lib/format";
 import { emit } from "../automations";
@@ -22,8 +22,7 @@ export async function calculate(companyId: string, month: string, kind: RunKind)
   if (kind === "festival") return people.flatMap((e) => { const amount = festivalBonus(e, to, pay); return amount ? [{ employeeId: e.id, ...line("festival", "Festival bonus", amount) }] : []; });
   if (kind === "profit_share") {
     const c = one(await db.select().from(companies).where(eq(companies.id, companyId)), "Company");
-    // Workers with nine months of service share the cash part equally.
-    const members = people.filter((e) => e.employmentType !== "hourly" && addMonths(e.joinedOn, 9) <= to);
+    const members = people.filter((e) => sharesProfit(e, to));
     const { each } = profitShare(c.netProfit, members.length);
     return each > 0 ? members.map((e) => ({ employeeId: e.id, ...line("profit", "Workers' profit share", each) })) : [];
   }

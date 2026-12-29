@@ -1,5 +1,5 @@
 import type { Field } from "@/components/kit/form";
-import type { useOrg } from "@/components/kit/org";
+import type { usePlaceFields } from "../companies/place";
 import { toOptions } from "@/components/kit/fields";
 
 export const LEVELS = [{ value: "junior", label: "Junior" }, { value: "mid", label: "Mid" }, { value: "senior", label: "Senior" }, { value: "lead", label: "Lead" }];
@@ -9,11 +9,10 @@ export const PAY_METHODS = [{ value: "bank", label: "Bank transfer" }, { value: 
 export const BLOOD = toOptions(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]);
 
 /** Every field HR can fill in for an employee. The company is fixed after the first save, because Transfer moves people. */
-export const personFields = (org: ReturnType<typeof useOrg>, o: { isNew: boolean; money: boolean }): Field[] => [
+export const personFields = (place: ReturnType<ReturnType<typeof usePlaceFields>>, o: { isNew: boolean; money: boolean }): Field[] => [
   { name: "name", label: "Full name", required: true }, { name: "nameBn", label: "Name in Bangla" },
   { name: "title", label: "Job title", required: true }, { name: "gender", label: "Gender", type: "select", options: GENDERS, required: true },
-  ...(o.isNew ? [{ name: "companyId", label: "Company", type: "select" as const, options: org.companyOptions, required: true }] : []),
-  { name: "departmentId", label: "Department", type: "select", options: org.deptOptions, required: true }, { name: "siteId", label: "Site", type: "select", options: org.siteOptions, required: true },
+  ...(o.isNew ? [place.company] : []), place.department, place.site,
   { name: "managerId", label: "Manager", type: "person" }, { name: "joinedOn", label: "Joined on", type: "date", required: true },
   { name: "grade", label: "Group", type: "select", options: [{ value: "staff", label: "Office staff" }, { value: "worker", label: "Plant worker" }], required: true }, { name: "seniority", label: "Level", type: "select", options: LEVELS, required: true },
   { name: "employmentType", label: "Contract", type: "select", options: CONTRACTS, required: true },

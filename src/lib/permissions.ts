@@ -1,6 +1,6 @@
 /** Every permission in the product. Admin > Roles edits these for each role. */
 export const PERMISSIONS = [
-  { group: "People", items: [["people.manage", "Add and edit employees"], ["people.salary", "See salaries and tax details"], ["people.transfer", "Move people between companies"]] },
+  { group: "People", items: [["people.manage", "Add and edit employees"], ["people.salary", "See salaries and tax details"], ["people.transfer", "Move people between companies"], ["companies.manage", "Add and edit companies, departments and sites"]] },
   { group: "Documents", items: [["documents.manage", "Manage documents, policies and links"], ["esign.send", "Send documents for signature"]] },
   { group: "Time", items: [["leave.approve", "Approve time off"], ["leave.manage", "Edit leave policies, balances and holidays"], ["attendance.approve", "Approve corrections, overtime and late arrivals"], ["rota.manage", "Plan shifts and production areas"]] },
   { group: "Work", items: [["tasks.team", "Assign tasks to others"], ["automations.manage", "Edit automations and workflow templates"], ["onboarding.manage", "Run onboarding and exits"]] },

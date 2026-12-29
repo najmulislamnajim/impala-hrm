@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { appAccess, apps, companies, courses, db, departments, employeeEvents, employees, enrolments, learningPaths, meetings, questionTemplates, signEvents, signRecipients, signRequests, signTemplates, sites, tasks, users, workflowRuns, workflowTemplates, type StepOwner } from "@/db";
+import { appAccess, apps, companies, companyDepartments, companySites, courses, db, departments, employeeEvents, employees, enrolments, learningPaths, meetings, questionTemplates, signEvents, signRecipients, signRequests, signTemplates, sites, tasks, users, workflowRuns, workflowTemplates, type StepOwner } from "@/db";
 import { addDays, fmtDay, instant, today, weekday } from "@/lib/dates";
 import { taka } from "@/lib/format";
 import { structure } from "@/lib/bd-pay";
@@ -107,8 +107,25 @@ export async function nextCode() {
   return `RG-${String(Number(last?.code.slice(3) ?? 0) + 1).padStart(3, "0")}`;
 }
 
+/** Refuses a closed company. */
+export async function assertOpen(companyId: string) {
+  const c = one(await db.select().from(companies).where(eq(companies.id, companyId)), "Company");
+  if (c.closed) fail(`${c.name} is closed. Open it on the Companies page first.`);
+}
+/** Refuses a department or site that the company does not use. */
+export async function assertPlace(companyId: string, departmentId?: string, siteId?: string) {
+  const [d, s] = await Promise.all([
+    departmentId ? db.$count(companyDepartments, and(eq(companyDepartments.companyId, companyId), eq(companyDepartments.departmentId, departmentId))) : 1,
+    siteId ? db.$count(companySites, and(eq(companySites.companyId, companyId), eq(companySites.siteId, siteId))) : 1,
+  ]);
+  if (!d) fail("This company does not have that department. Add it on the Companies page first.");
+  if (!s) fail("This company does not use that site. Add it on the Companies page first.");
+}
+
 /** Creates the employee and a login that waits for a password. */
 export async function addEmployee(values: typeof employees.$inferInsert, byId: string | null) {
+  await assertOpen(values.companyId);
+  await assertPlace(values.companyId, values.departmentId, values.siteId);
   const [e] = await db.insert(employees).values(values).returning();
   await logCareer(e.id, "joined", `Joined as ${e.title}`, "", byId, e.joinedOn);
   if (e.email) await db.insert(users).values({ email: e.email.toLowerCase(), roleId: "employee", employeeId: e.id }).onConflictDoNothing();

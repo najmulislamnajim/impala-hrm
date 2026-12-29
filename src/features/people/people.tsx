@@ -2,17 +2,18 @@
 
 import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Choice, SearchBox } from "@/components/kit/fields";
 import { FormModal } from "@/components/kit/form";
 import { Face, Person, useMe, useOrg } from "@/components/kit/org";
 import { Chip, Empty, Load, Page, PageTabs, Panel, Status } from "@/components/kit/page";
 import { DataTable } from "@/components/kit/table";
-import { useNew } from "@/components/kit/use-new";
+import { useNew, useParam } from "@/components/kit/use-new";
 import { Button } from "@/components/ui/button";
 import { api, type Out } from "@/lib/api";
 import { fmtDay, fmtService } from "@/lib/dates";
 import { cn, plural, taka } from "@/lib/format";
+import { usePlaceFields } from "../companies/place";
 import { Groups } from "./groups";
 import { LEVELS, personFields, personValues } from "./fields";
 
@@ -70,8 +71,12 @@ function Tree({ rows }: { rows: Row[] }) {
 export default function PeoplePage() {
   const [me, org, router] = [useMe(), useOrg(), useRouter()];
   const [adding, setAdding] = useNew();
+  const [from] = useParam("company");
   const q = api.people.list.useQuery();
-  const create = api.people.create.useMutation({ onSuccess: (r) => router.push(`/people/${r.id}`) });
+  const place = usePlaceFields();
+  const create = api.people.create.useMutation();
+  // Closing the form also changes the address, so a new person's profile opens instead of closing.
+  const added = useRef("");
   const manage = me.can("people.manage");
   const money = me.can("people.salary");
   return (
@@ -105,7 +110,7 @@ export default function PeoplePage() {
           );
         }}
       </Load>
-      <FormModal open={adding} onClose={() => setAdding(false)} wide title="Add an employee" about="They get an employee ID, a login and any checklist your automations start." submit="Add employee" fields={personFields(org, { isNew: true, money })} initial={{ grade: "staff", seniority: "junior", employmentType: "permanent", payMethod: "bank", companyId: me.companyId }} onSubmit={(v) => create.mutateAsync(personValues(v) as Parameters<typeof create.mutateAsync>[0])} />
+      <FormModal open={adding} onClose={() => (added.current ? router.push(`/people/${added.current}`) : setAdding(false))} wide title="Add an employee" about="They get an employee ID, a login and any checklist your automations start." submit="Add employee" fields={personFields(place(), { isNew: true, money })} initial={{ grade: "staff", seniority: "junior", employmentType: "permanent", payMethod: "bank", companyId: from && org.companyOf(from) ? from : me.companyId }} onSubmit={async (v) => { added.current = (await create.mutateAsync(personValues(v) as Parameters<typeof create.mutateAsync>[0])).id; }} />
     </Page>
   );
 }

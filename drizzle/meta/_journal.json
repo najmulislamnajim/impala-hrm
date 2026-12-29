@@ -8,6 +8,13 @@
       "when": 1798517913341,
       "tag": "0000_silent_secret_warriors",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798538024548,
+      "tag": "0001_company_structure",
+      "breakpoints": true
     }
   ]
 }

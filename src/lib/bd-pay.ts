@@ -1,7 +1,7 @@
 // Bangladesh pay, income tax and labour-law arithmetic. Pure functions with no database access.
 // Rates come from Settings because each Finance Act and labour-law amendment can change them.
 // Have a tax adviser and a labour lawyer confirm them before real use.
-import { addDays, serviceLength } from "./dates";
+import { addDays, addMonths, serviceLength } from "./dates";
 
 export type PayRates = { basicPct: number; housePct: number; medicalPct: number; pfPct: number; attendanceBonus: number; otMultiplier: number; otHoursBase: number; otDailyLimit: number };
 export type TaxRates = { freeMale: number; freeFemale: number; bands: [number, number][]; exemptCap: number; minimum: number };
@@ -107,12 +107,14 @@ export function maternity(gross: number, dueOn: string) {
   return { from: addDays(dueOn, -60), to: addDays(dueOn, 59), daily: Math.round(daily * 100) / 100, total, half: r(total / 2) };
 }
 
-/** Workers' profit share: 5% of net profit, split 80:10:10. Two thirds of the 80% is paid out equally. */
+/** Who shares the profit: everyone with nine months of service, except people paid by the hour. */
+export const sharesProfit = (e: { joinedOn: string; employmentType: string }, on: string) => e.employmentType !== "hourly" && addMonths(e.joinedOn, 9) <= on;
+
+/** Workers' profit share: 5% of net profit, split 80:10:10. The whole 80% is paid out equally (section 242, as changed in 2026). */
 export function profitShare(profit: number, members: number) {
   const pool = profit * 0.05;
   const fund = pool * 0.8;
-  const cash = (fund * 2) / 3;
-  return { pool: r(pool), fund: r(fund), welfare: r(pool * 0.1), foundation: r(pool * 0.1), cash: r(cash), invested: r(fund - cash), each: members ? Math.floor(cash / members) : 0 };
+  return { pool: r(pool), fund: r(fund), welfare: r(pool * 0.1), foundation: r(pool * 0.1), each: members ? Math.floor(fund / members) : 0 };
 }
 
 /** One month of basic for everyone with a full year of service. */

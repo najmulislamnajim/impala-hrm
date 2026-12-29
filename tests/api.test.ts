@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { auditLog, db, employees, pool, trustEvents, users } from "@/db";
 import { addDays, today, weekday } from "@/lib/dates";
+import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { appRouter, createCaller, type Caller } from "@/server/root";
 import { viewerByUser, type Viewer } from "@/server/session";
 
@@ -46,6 +47,57 @@ test("a visitor who is not signed in gets nothing", async () => {
   await assert.rejects(out.people.list(), code("UNAUTHORIZED"));
   await assert.rejects(out.payroll.runs(), code("UNAUTHORIZED"));
   assert.ok((await out.careers.page()).jobs.length >= 1);
+});
+
+describe("companies", () => {
+  const person = (companyId: string, departmentId: string, siteId: string) => ({ name: "Test Person", gender: "F" as const, companyId, departmentId, siteId, title: "Officer", joinedOn: today(), grade: "staff" as const, seniority: "junior" as const, employmentType: "permanent" as const, gross: 30_000, payMethod: "bank" as const });
+  test("a new company gets its own departments and sites before anyone joins", async () => {
+    const c = as.hr;
+    const { id } = await c.companies.save({ name: "Test Foods", short: "Foods" });
+    await assert.rejects(c.companies.save({ name: "test foods", short: "Again" }), code("CONFLICT"));
+    const org = await c.org.lookup();
+    const finance = org.departments.find((d) => d.name === "Finance")!;
+    const site = org.sites[0];
+    await assert.rejects(c.people.create(person(id, finance.id, site.id)), /does not have that department/);
+
+    // "finance" is the name the group already has, so it is used again.
+    const { ids } = await c.companies.addDepartments({ companyId: id, names: ["finance", "Bakery"] });
+    assert.equal(ids[0], finance.id);
+    await assert.rejects(c.people.create(person(id, finance.id, site.id)), /does not use that site/);
+    await c.companies.addSites({ companyId: id, siteIds: [site.id] });
+    const joined = await c.people.create(person(id, finance.id, site.id));
+    const one = await c.companies.get({ id });
+    assert.deepEqual(one.departments.map((d) => [d.name, d.people]), [["Bakery", 0], ["Finance", 1]]);
+
+    await assert.rejects(c.companies.removeDepartment({ companyId: id, departmentId: finance.id }), /still work in Finance/);
+    await assert.rejects(c.companies.removeSite({ companyId: id, siteId: site.id }), /still work at/);
+    await assert.rejects(c.companies.setClosed({ id, closed: true }), /still work in Test Foods/);
+    await assert.rejects(c.companies.remove({ id }), /can't be deleted/);
+    await assert.rejects(c.companies.deleteDepartment({ id: finance.id }), /can't be deleted/);
+
+    await c.companies.removeDepartment({ companyId: id, departmentId: ids[1] });
+    await c.companies.deleteDepartment({ id: ids[1] });
+    await db.update(employees).set({ status: "exited" }).where(eq(employees.id, joined.id));
+    await c.companies.setClosed({ id, closed: true });
+    await assert.rejects(c.people.create(person(id, finance.id, site.id)), /is closed/);
+  });
+  test("an unused company can be deleted", async () => {
+    const { id } = await as.hr.companies.save({ name: "Mistake Ltd", short: "Mistake" });
+    await as.hr.companies.addDepartments({ companyId: id, names: ["Finance"] });
+    await as.hr.companies.remove({ id });
+    assert.ok(!(await as.hr.org.lookup()).companies.some((x) => x.id === id));
+  });
+  test("an employee record can still be edited, and only moves to a place its company has", async () => {
+    const org = await as.hr.org.lookup();
+    const p = org.people.find((x) => x.id === me.employee.id)!;
+    await as.hr.people.update({ id: p.id, departmentId: p.departmentId, siteId: p.siteId, title: p.title });
+    const has = org.companies.find((x) => x.id === p.companyId)!.departmentIds;
+    await assert.rejects(as.hr.people.update({ id: p.id, departmentId: org.departments.find((d) => !has.includes(d.id))!.id }), /does not have that department/);
+  });
+  test("the HR admin has every permission, and nobody else can change companies", async () => {
+    assert.deepEqual([...me.hr.permissions].sort(), [...ALL_PERMISSIONS].sort());
+    for (const who of ["director", "officer", "finance", "it", "manager", "employee"] as const) await assert.rejects(as[who].companies.save({ name: "No", short: "No" }), code("FORBIDDEN"));
+  });
 });
 
 describe("roles", () => {
@@ -136,6 +188,14 @@ describe("work flows", () => {
     assert.equal(await count(), 1);
     await c.assistant.confirm({ id: a.id }).catch(() => undefined);
     assert.equal(await count(), 1);
+  });
+  test("the Companies page and Payroll give the same profit share", async () => {
+    const { companies } = await as.hr.people.companyStats();
+    assert.ok(companies.some((c) => c.share!.members < c.people && c.share!.each > 0));
+    for (const c of companies) {
+      const p = await as.hr.payroll.profitShare({ companyId: c.id });
+      assert.deepEqual([c.share!.members, c.share!.each], [p.members, p.each], c.name);
+    }
   });
   test("changes are written to the audit trail", async () => {
     const { rows } = await as.hr.admin.audit({ q: "Test notice" });

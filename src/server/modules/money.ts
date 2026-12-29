@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, isNull, like, ne } from "drizzle-orm";
 import { z } from "zod";
 import { benefitEnrolments, benefits, companies, db, employees, expenses, files, invoices, loans, payrollHistory, payrollRuns, payrollSchedules, payslips } from "@/db";
-import { profitShare, structure, yearlyTax } from "@/lib/bd-pay";
-import { addDays, addMonths, fmtMonth, today } from "@/lib/dates";
+import { profitShare, sharesProfit, structure, yearlyTax } from "@/lib/bd-pay";
+import { addDays, fmtMonth, today } from "@/lib/dates";
 import { sum, taka } from "@/lib/format";
 import { emit } from "../automations";
 import { notify, notifyHolders, queueEmail } from "../notify";
@@ -85,7 +85,7 @@ export const payrollRouter = router({
   }),
   profitShare: payroll.input(z.object({ companyId: z.uuid() })).query(async ({ input }) => {
     const c = one(await db.select().from(companies).where(eq(companies.id, input.companyId)), "Company");
-    const members = (await db.select().from(employees).where(and(eq(employees.companyId, c.id), ne(employees.status, "exited")))).filter((e) => e.employmentType !== "hourly" && addMonths(e.joinedOn, 9) <= today());
+    const members = (await db.select().from(employees).where(and(eq(employees.companyId, c.id), ne(employees.status, "exited")))).filter((e) => sharesProfit(e, today()));
     return { netProfit: c.netProfit, members: members.length, ...profitShare(c.netProfit, members.length) };
   }),
   /** Your own paid payslips. Payroll staff can also open another person's. */

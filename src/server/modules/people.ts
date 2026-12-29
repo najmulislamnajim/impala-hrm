@@ -1,14 +1,14 @@
 import { and, asc, desc, eq, ne, or } from "drizzle-orm";
 import { z } from "zod";
 import { appAccess, apps, companies, db, devices, documents, employeeEvents, employees, goals, meetings, reviews, users } from "@/db";
-import { profitShare, structure, yearlyTax } from "@/lib/bd-pay";
+import { profitShare, sharesProfit, structure, yearlyTax } from "@/lib/bd-pay";
 import { addDays, fmtDay, today } from "@/lib/dates";
 import { taka } from "@/lib/format";
 import { emit } from "../automations";
 import { notify } from "../notify";
 import { assertVisible, has, visibleIds } from "../scope";
 import { balances, getEmployee, probationEnd } from "../services/leave";
-import { addEmployee, logCareer, nextCode, sendLetter } from "../services/people";
+import { addEmployee, assertOpen, assertPlace, logCareer, nextCode, sendLetter } from "../services/people";
 import { getSetting } from "../settings";
 import { allow, authed, fail, router } from "../trpc";
 
@@ -72,6 +72,8 @@ export const peopleRouter = router({
     if (!has(ctx.viewer, "people.salary")) for (const k of ["gross", "hourlyRate", "payMethod", "payAccount", "tin", "nid", "pf", "taxInvestment"] as const) delete patch[k];
     if (patch.companyId && patch.companyId !== before.companyId) fail("Use Transfer to move someone to another company.");
     if (patch.managerId) await assertNoLoop(id, patch.managerId);
+    // Only a changed place is checked, so an older record can still be edited.
+    await assertPlace(before.companyId, patch.departmentId !== before.departmentId ? patch.departmentId : undefined, patch.siteId !== before.siteId ? patch.siteId : undefined);
     const [e] = await db.update(employees).set(patch).where(eq(employees.id, id)).returning();
     if (e.gross !== before.gross) {
       await logCareer(id, "increment", `Salary changed from ${taka(before.gross)} to ${taka(e.gross)}`, "", ctx.viewer.id);
@@ -98,6 +100,8 @@ export const peopleRouter = router({
     const e = await getEmployee(input.id);
     if (e.companyId === input.companyId) fail("Choose a different company.");
     await assertNoLoop(e.id, input.managerId);
+    await assertOpen(input.companyId);
+    await assertPlace(input.companyId, input.departmentId, input.siteId);
     const rows = await db.select().from(companies).where(or(eq(companies.id, e.companyId), eq(companies.id, input.companyId)));
     const [from, to] = [rows.find((c) => c.id === e.companyId)!, rows.find((c) => c.id === input.companyId)!];
     // Service years, leave and provident fund follow the person because the record itself does not change.
@@ -128,14 +132,15 @@ export const peopleRouter = router({
     return { id: e.id, summary: `${e.name} has left. Login and apps are closed` };
   }),
   /** Yearly profit split for the group page. */
-  companyStats: allow("reports.view", "people.manage").query(async ({ ctx }) => {
+  companyStats: allow("reports.view", "people.manage", "companies.manage", "admin.settings").query(async ({ ctx }) => {
     const [cos, people] = await Promise.all([db.select().from(companies).orderBy(asc(companies.name)), db.select().from(employees).where(ne(employees.status, "exited"))]);
     const money = has(ctx.viewer, "people.salary");
     const byId = new Map(people.map((p) => [p.id, p]));
     return {
       companies: cos.map((c) => {
         const mine = people.filter((p) => p.companyId === c.id);
-        return { id: c.id, name: c.name, short: c.short, work: c.work, color: c.color, address: c.address, people: mine.length, women: mine.filter((p) => p.gender === "F").length, monthly: money ? mine.reduce((a, p) => a + p.gross, 0) : null, netProfit: money ? c.netProfit : null, share: money ? profitShare(c.netProfit, mine.length) : null };
+        const members = mine.filter((p) => sharesProfit(p, today())).length;
+        return { id: c.id, name: c.name, short: c.short, work: c.work, color: c.color, address: c.address, closed: c.closed, people: mine.length, women: mine.filter((p) => p.gender === "F").length, monthly: money ? mine.reduce((a, p) => a + p.gross, 0) : null, netProfit: money ? c.netProfit : null, share: money ? { members, ...profitShare(c.netProfit, members) } : null };
       }),
       crossCompany: people.filter((p) => p.managerId && byId.get(p.managerId)?.companyId !== p.companyId).map((p) => ({ employeeId: p.id, managerId: p.managerId!, companyId: p.companyId })),
     };

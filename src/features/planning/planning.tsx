@@ -9,6 +9,7 @@ import { DataTable } from "@/components/kit/table";
 import { api } from "@/lib/api";
 import { fmtDay, fmtMonthShort } from "@/lib/dates";
 import { pct, sum, taka, takaShort } from "@/lib/format";
+import { usePlaceFields } from "../companies/place";
 
 /** Seats we plan to fill, what people will cost, and each department's pay budget. */
 export function Planning() {
@@ -18,7 +19,8 @@ export function Planning() {
   const save = api.admin.savePlan.useMutation();
   const remove = api.admin.deletePlan.useMutation();
   const budget = api.admin.saveBudget.useMutation();
-  const fields: Field[] = [{ name: "companyId", label: "Company", type: "select", required: true, options: org.companyOptions }, { name: "departmentId", label: "Department", type: "select", required: true, options: org.deptOptions }, { name: "title", label: "Job title", required: true }, { name: "planned", label: "People we need in total", type: "number", required: true }, { name: "salary", label: "Gross salary each", type: "money" }, { name: "neededBy", label: "Needed by", type: "date" }, { name: "note", label: "Note", wide: true }];
+  const place = usePlaceFields()();
+  const fields: Field[] = [place.company, place.department, { name: "title", label: "Job title", required: true }, { name: "planned", label: "People we need in total", type: "number", required: true }, { name: "salary", label: "Gross salary each", type: "money" }, { name: "neededBy", label: "Needed by", type: "date" }, { name: "note", label: "Note", wide: true }];
   const send = (id?: string) => (v: Values) => save.mutateAsync({ id, companyId: v.companyId, departmentId: v.departmentId, title: v.title, planned: v.planned ?? 0, salary: v.salary ?? 0, neededBy: v.neededBy || null, note: v.note });
   return (
     <Load q={q}>

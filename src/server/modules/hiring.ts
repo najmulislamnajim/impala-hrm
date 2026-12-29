@@ -10,7 +10,7 @@ import { has } from "../scope";
 import type { Viewer } from "../session";
 import { joinLink } from "../services/calls";
 import { probationEnd } from "../services/leave";
-import { addEmployee, nextCode } from "../services/people";
+import { addEmployee, assertOpen, assertPlace, nextCode } from "../services/people";
 import { getSetting, saveSetting } from "../settings";
 import { allow, fail, one, publicProcedure, router } from "../trpc";
 
@@ -59,6 +59,8 @@ export const hiringRouter = router({
   }),
   saveJob: allow("hiring.manage").input(jobInput).mutation(async ({ input: { id: jid, ...j } }) => {
     if (j.salaryMax < j.salaryMin) fail("The top salary is below the starting salary.");
+    await assertOpen(j.companyId);
+    await assertPlace(j.companyId, j.departmentId, j.siteId);
     if (jid) await db.update(jobs).set(j).where(eq(jobs.id, jid));
     else await db.insert(jobs).values({ ...j, slug: `${slugify(j.title)}-${Date.now().toString(36).slice(-5)}` });
     return { id: jid, summary: `Job: ${j.title}` };

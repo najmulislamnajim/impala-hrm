@@ -6,7 +6,7 @@ export type NavItem = { href: string; name: string; icon: LucideIcon; needs?: Pe
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "", items: [{ href: "/", name: "Home", icon: Home, fixed: true }, { href: "/assistant", name: "AI assistant", icon: Sparkles }] },
   { group: "HR", items: [
-    { href: "/people", name: "People", icon: Users, fixed: true }, { href: "/companies", name: "Companies", icon: Building2, needs: ["people.manage", "reports.view"] }, { href: "/documents", name: "Documents", icon: FolderOpen }, { href: "/esign", name: "eSignatures", icon: FileSignature },
+    { href: "/people", name: "People", icon: Users, fixed: true }, { href: "/companies", name: "Companies", icon: Building2, needs: ["companies.manage", "admin.settings", "people.manage", "reports.view"] }, { href: "/documents", name: "Documents", icon: FolderOpen }, { href: "/esign", name: "eSignatures", icon: FileSignature },
     { href: "/tasks", name: "Tasks", icon: ClipboardList }, { href: "/time-off", name: "Time off", icon: CalendarDays }, { href: "/one-on-ones", name: "1:1s", icon: MessagesSquare }, { href: "/automations", name: "Automations", icon: Zap, needs: ["automations.manage"] }, { href: "/reports", name: "Reports", icon: BarChart3, needs: ["reports.view"] },
   ] },
   { group: "Time", items: [{ href: "/attendance", name: "Attendance", icon: Clock }, { href: "/rotas", name: "Rota", icon: CalendarRange }, { href: "/timesheets", name: "Timesheets", icon: Timer }, { href: "/production", name: "Production areas", icon: Factory, needs: ["rota.manage", "compliance.manage"] }] },

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import { z } from "zod";
-import { announcements, attendanceDays, companies, corrections, db, departments, employees, expenses, leaveRequests, leaveTypes, licences, loans, meetings, moods, notifications, overtimeRequests, payslips, signRecipients, signRequests, sites, surveyInvites, surveys, tasks } from "@/db";
+import { announcements, attendanceDays, companies, companyDepartments, companySites, corrections, db, departments, employees, expenses, leaveRequests, leaveTypes, licences, loans, meetings, moods, notifications, overtimeRequests, payslips, signRecipients, signRequests, sites, surveyInvites, surveys, tasks } from "@/db";
 import { addDays, fmtShort, lastMonths, monthEnd, monthStart, today, weekStart } from "@/lib/dates";
 import { avg, label, plural, taka } from "@/lib/format";
 import { has, inScope, visibleIds } from "../scope";
@@ -12,15 +12,17 @@ import { allow, authed, fail, router } from "../trpc";
 export const orgRouter = router({
   /** Names and places every screen needs. Holds no salary or personal data. */
   lookup: authed.query(async () => {
-    const [c, s, d, e, company, modules] = await Promise.all([
+    const [c, s, d, e, company, modules, cd, cs] = await Promise.all([
       db.select().from(companies).orderBy(asc(companies.name)),
       db.select().from(sites).orderBy(asc(sites.name)),
       db.select().from(departments).orderBy(asc(departments.name)),
       db.select({ id: employees.id, code: employees.code, name: employees.name, title: employees.title, companyId: employees.companyId, departmentId: employees.departmentId, siteId: employees.siteId, managerId: employees.managerId, status: employees.status, email: employees.email, grade: employees.grade }).from(employees).orderBy(asc(employees.name)),
       getSetting("company"),
       getSetting("modules"),
+      db.select().from(companyDepartments),
+      db.select().from(companySites),
     ]);
-    return { companies: c.map((x) => ({ id: x.id, name: x.name, short: x.short, color: x.color, work: x.work })), sites: s, departments: d, people: e, company, modulesOff: modules.off };
+    return { companies: c.map((x) => ({ id: x.id, name: x.name, short: x.short, color: x.color, work: x.work, closed: x.closed, departmentIds: cd.filter((y) => y.companyId === x.id).map((y) => y.departmentId), siteIds: cs.filter((y) => y.companyId === x.id).map((y) => y.siteId) })), sites: s, departments: d, people: e, company, modulesOff: modules.off };
   }),
   notifications: authed.query(({ ctx }) => db.select().from(notifications).where(eq(notifications.employeeId, ctx.viewer.id)).orderBy(desc(notifications.createdAt)).limit(40)),
   readNotifications: authed.meta({ audit: false }).input(z.object({ id: z.uuid().optional() })).mutation(async ({ ctx, input }) => {

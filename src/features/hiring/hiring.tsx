@@ -17,15 +17,16 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { fmtDateTime, fmtDay, today } from "@/lib/dates";
 import { cn, num, pct, plural, takaShort } from "@/lib/format";
+import { usePlaceFields } from "../companies/place";
 import { LEVELS } from "../people/fields";
 import { CandidateView } from "./candidate";
 import { CHANNELS, MODES, scoreTone, SOURCES, type Candidate, type Job, type Stage } from "./shared";
 
 function useJobFields(): Field[] {
-  const org = useOrg();
+  const place = usePlaceFields()();
   return [
-    { name: "title", label: "Job title", required: true, wide: true }, { name: "companyId", label: "Company", type: "select", required: true, options: org.companyOptions }, { name: "departmentId", label: "Department", type: "select", required: true, options: org.deptOptions },
-    { name: "siteId", label: "Site", type: "select", required: true, options: org.siteOptions }, { name: "managerId", label: "Hiring manager", type: "person" }, { name: "seniority", label: "Level", type: "select", required: true, options: LEVELS }, { name: "grade", label: "Group", type: "select", required: true, options: [{ value: "staff", label: "Office staff" }, { value: "worker", label: "Plant worker" }] },
+    { name: "title", label: "Job title", required: true, wide: true }, place.company, place.department,
+    place.site, { name: "managerId", label: "Hiring manager", type: "person" }, { name: "seniority", label: "Level", type: "select", required: true, options: LEVELS }, { name: "grade", label: "Group", type: "select", required: true, options: [{ value: "staff", label: "Office staff" }, { value: "worker", label: "Plant worker" }] },
     { name: "seats", label: "Seats", type: "number", required: true }, { name: "minExp", label: "Years of experience", type: "number", required: true }, { name: "salaryMin", label: "Salary from", type: "money" }, { name: "salaryMax", label: "Salary to", type: "money" }, { name: "closesOn", label: "Closes on", type: "date", min: today() },
     { name: "skills", label: "Skills needed", type: "tags" }, { name: "description", label: "Description", type: "textarea", rows: 9, required: true },
   ];

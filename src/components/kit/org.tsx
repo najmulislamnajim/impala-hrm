@@ -25,10 +25,15 @@ export function useOrg() {
     const map = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
     const [p, c, s, d] = [map(people), map(data?.companies ?? []), map(data?.sites ?? []), map(data?.departments ?? [])];
     const options = <T extends { id: string; name: string }>(xs: T[]) => xs.map((x) => ({ value: x.id, label: x.name }));
+    const open = (data?.companies ?? []).filter((x) => !x.closed);
     return {
       ready: Boolean(data), company: data?.company, modulesOff: data?.modulesOff ?? [], people, companies: data?.companies ?? [], sites: data?.sites ?? [], departments: data?.departments ?? [],
       person: (id?: string | null) => (id ? p.get(id) : undefined), nameOf: (id?: string | null) => (id ? (p.get(id)?.name ?? "") : ""), companyOf: (id?: string | null) => (id ? c.get(id) : undefined), siteOf: (id?: string | null) => (id ? (s.get(id)?.name ?? "") : ""), deptOf: (id?: string | null) => (id ? (d.get(id)?.name ?? "") : ""),
       companyOptions: options(data?.companies ?? []), siteOptions: options(data?.sites ?? []), deptOptions: options(data?.departments ?? []),
+      /** For forms that put someone or something new in a company. */
+      openCompanyOptions: options(open),
+      deptOptionsIn: (companyId?: string | null) => { const has = companyId ? c.get(companyId)?.departmentIds : undefined; return options((data?.departments ?? []).filter((x) => has?.includes(x.id))); },
+      siteOptionsIn: (companyId?: string | null) => { const has = companyId ? c.get(companyId)?.siteIds : undefined; return options((data?.sites ?? []).filter((x) => has?.includes(x.id))); },
     };
   }, [data]);
 }

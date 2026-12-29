@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { festivalBonus, maternity, payslip, profitShare, settlement, structure, yearlyTax, type MonthFacts, type PayPerson } from "@/lib/bd-pay";
+import { festivalBonus, maternity, payslip, profitShare, settlement, sharesProfit, structure, yearlyTax, type MonthFacts, type PayPerson } from "@/lib/bd-pay";
 import { addMonths, daysBetween, eachDay, serviceLength } from "@/lib/dates";
 import { caseKeyForCommittee, caseKeyForReporter, codeHash, makeCommitteeKeys, openCommitteeKey, openText, sealReport, sealText } from "@/lib/trust-crypto";
 import { findDates, understand } from "@/server/assistant/rules";
@@ -48,8 +48,12 @@ describe("pay", () => {
     const m = maternity(26000, "2027-03-01");
     assert.equal(m.total, 120000);
     assert.equal(daysBetween(m.from, m.to) + 1, 120);
+    assert.equal(sharesProfit({ joinedOn: "2026-03-31", employmentType: "permanent" }, "2026-12-31"), true);
+    assert.equal(sharesProfit({ joinedOn: "2026-04-01", employmentType: "permanent" }, "2026-12-31"), false);
+    assert.equal(sharesProfit({ joinedOn: "2020-01-01", employmentType: "hourly" }, "2026-12-31"), false);
     const p = profitShare(1_000_000, 10);
     assert.deepEqual([p.pool, p.fund, p.welfare, p.foundation], [50000, 40000, 5000, 5000]);
+    assert.equal(p.each, 4000);
     assert.equal(festivalBonus({ gross: 30000, joinedOn: "2026-06-01", employmentType: "permanent" }, "2026-12-01", pay), 0);
     assert.equal(festivalBonus({ gross: 30000, joinedOn: "2025-06-01", employmentType: "permanent" }, "2026-12-01", pay), 15000);
   });

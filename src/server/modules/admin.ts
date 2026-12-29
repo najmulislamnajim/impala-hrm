@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, gte, ilike, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { approvalRules, auditLog, companies, costBudgets, db, departments, employees, loginDomains, outbox, roles, sessions, sites, teamGroupMembers, teamGroups, users, workforcePlan } from "@/db";
+import { approvalRules, auditLog, costBudgets, db, departments, employees, loginDomains, outbox, roles, sessions, teamGroupMembers, teamGroups, users, workforcePlan } from "@/db";
 import { structure } from "@/lib/bd-pay";
 import { addDays, addMonths, instant, monthEnd, monthOf, monthStart, today } from "@/lib/dates";
 import { sum } from "@/lib/format";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { hashPassword, seal } from "../crypto";
+import { assertOpen, assertPlace } from "../services/people";
 import { getSetting, saveSetting } from "../settings";
 import { allow, authed, fail, one, router } from "../trpc";
 
@@ -110,6 +111,8 @@ export const adminRouter = router({
     };
   }),
   savePlan: allow("people.manage").input(z.object({ id: z.uuid().optional(), companyId: z.uuid(), departmentId: z.uuid(), title: text.min(2), planned: z.number().int().min(0).max(5000), salary: z.number().int().min(0), neededBy: z.iso.date().nullish(), note: text.default("") })).mutation(async ({ input: { id: pid, ...p } }) => {
+    await assertOpen(p.companyId);
+    await assertPlace(p.companyId, p.departmentId);
     if (pid) await db.update(workforcePlan).set(p).where(eq(workforcePlan.id, pid));
     else await db.insert(workforcePlan).values(p);
     return { id: pid, summary: `Workforce plan: ${p.planned} × ${p.title}` };
@@ -125,8 +128,8 @@ export const adminRouter = router({
   }),
 
   settings: allow("admin.settings", "payroll.manage").query(async () => {
-    const [company, modules, security, tax, pay, siteRows, companyRows, depts, domains, queue] = await Promise.all([getSetting("company"), getSetting("modules"), getSetting("security"), getSetting("tax"), getSetting("pay"), db.select().from(sites).orderBy(asc(sites.name)), db.select().from(companies).orderBy(asc(companies.name)), db.select().from(departments).orderBy(asc(departments.name)), db.select().from(loginDomains), db.select().from(outbox).orderBy(desc(outbox.createdAt)).limit(50)]);
-    return { company, modules, security: { ...security, ssoClientSecret: security.ssoClientSecret ? "saved" : "" }, tax, pay, sites: siteRows, companies: companyRows, departments: depts, domains: domains.map((d) => d.domain), outbox: queue, smtp: Boolean(process.env.SMTP_URL) };
+    const [company, modules, security, tax, pay, domains, queue] = await Promise.all([getSetting("company"), getSetting("modules"), getSetting("security"), getSetting("tax"), getSetting("pay"), db.select().from(loginDomains), db.select().from(outbox).orderBy(desc(outbox.createdAt)).limit(50)]);
+    return { company, modules, security: { ...security, ssoClientSecret: security.ssoClientSecret ? "saved" : "" }, tax, pay, domains: domains.map((d) => d.domain), outbox: queue, smtp: Boolean(process.env.SMTP_URL) };
   }),
   saveCompany: settingsAccess.input(z.object({ name: text.min(2), tagline: text, address: text, noticeDays: z.number().int().min(0).max(365) })).mutation(async ({ input }) => {
     await saveSetting("company", input);
@@ -155,22 +158,6 @@ export const adminRouter = router({
     });
     return { summary: "Updated sign-in rules" };
   }),
-  saveSite: settingsAccess.input(z.object({ id: z.uuid().optional(), name: text.min(2), address: text.default(""), weekend: z.array(z.number().int().min(0).max(6)).max(6), startTime: z.string().regex(/^\d\d:\d\d$/), endTime: z.string().regex(/^\d\d:\d\d$/), graceMin: z.number().int().min(0).max(120), lat: z.number().min(-90).max(90).nullish(), lng: z.number().min(-180).max(180).nullish(), radiusM: z.number().int().min(20).max(20_000), isFactory: z.boolean() })).mutation(async ({ input: { id: sid, ...s } }) => {
-    if (sid) await db.update(sites).set(s).where(eq(sites.id, sid));
-    else await db.insert(sites).values(s);
-    return { id: sid, summary: `Saved the site ${s.name}` };
-  }),
-  saveCompanyRow: settingsAccess.input(z.object({ id: z.uuid().optional(), name: text.min(2), short: text.min(2), work: text.default(""), address: text.default(""), netProfit: z.number().int().min(0).max(2_000_000_000).default(0) })).mutation(async ({ input: { id: cid, ...c } }) => {
-    if (cid) await db.update(companies).set(c).where(eq(companies.id, cid));
-    else await db.insert(companies).values(c);
-    return { id: cid, summary: `Saved the company ${c.name}` };
-  }),
-  saveDepartment: settingsAccess.input(z.object({ id: z.uuid().optional(), name: text.min(2) })).mutation(async ({ input }) => {
-    if (input.id) await db.update(departments).set({ name: input.name }).where(eq(departments.id, input.id));
-    else await db.insert(departments).values({ name: input.name });
-    return { id: input.id, summary: `Saved the department ${input.name}` };
-  }),
-
   /** Working groups. A private group is visible only to its members and to administrators. */
   groups: authed.query(async ({ ctx }) => {
     const [g, m] = await Promise.all([db.select().from(teamGroups).orderBy(asc(teamGroups.name)), db.select().from(teamGroupMembers)]);

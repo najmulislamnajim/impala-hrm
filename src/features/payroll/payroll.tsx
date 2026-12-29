@@ -98,9 +98,9 @@ function ProfitShare() {
   const [companyId, setCompany] = useState(org.companies[0]?.id ?? "");
   const q = api.payroll.profitShare.useQuery({ companyId }, { enabled: Boolean(companyId), placeholderData: (o) => o });
   return (
-    <Panel title="Workers' profit share" hint="5% of net profit, split 80:10:10" action={<Choice label="Company" className="w-56" value={companyId} options={org.companyOptions} onChange={setCompany} />}>
+    <Panel title="Workers' profit share" hint="5% of net profit, split 80:10:10. The participation fund is shared equally." action={<Choice label="Company" className="w-56" value={companyId} options={org.companyOptions} onChange={setCompany} />}>
       <Load q={q}>
-        {(d) => !d.netProfit ? <Empty title="No net profit is set for this company" body="Add it on the Companies page." /> : <><Facts columns={3} items={[["Net profit", taka(d.netProfit)], ["5% pool", taka(d.pool)], ["Participation fund, 80%", taka(d.fund)], ["Welfare fund, 10%", taka(d.welfare)], ["Labour welfare foundation, 10%", taka(d.foundation)], ["Paid in cash now", taka(d.cash)], ["Invested", taka(d.invested)], ["Members with 9 months of service", d.members], ["Each member gets", <span key="e" className="text-lg font-bold">{taka(d.each)}</span>]]} /><p className="mt-4 text-xs text-muted-foreground">To pay it, prepare a profit share run on the Runs tab.</p></>}
+        {(d) => !d.netProfit ? <Empty title="No net profit is set for this company" body="Add it on the Companies page." /> : <><Facts columns={3} items={[["Net profit", taka(d.netProfit)], ["5% pool", taka(d.pool)], ["Participation fund, 80%", taka(d.fund)], ["Welfare fund, 10%", taka(d.welfare)], ["Labour welfare foundation, 10%", taka(d.foundation)], ["Members with 9 months of service", d.members], ["Each member gets", <span key="e" className="text-lg font-bold">{taka(d.each)}</span>]]} /><p className="mt-4 text-xs text-muted-foreground">To pay it, prepare a profit share run on the Runs tab.</p></>}
       </Load>
     </Panel>
   );

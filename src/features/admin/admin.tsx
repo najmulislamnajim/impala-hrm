@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, KeyRound, Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Building2, ChevronLeft, ChevronRight, KeyRound, Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Choice, DatePick, SearchBox } from "@/components/kit/fields";
 import { Form, FormButton, Modal, type Field, type Values } from "@/components/kit/form";
@@ -15,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { api, type Out } from "@/lib/api";
 import { fmtDateTime } from "@/lib/dates";
-import { num, plural, taka } from "@/lib/format";
+import { plural, taka } from "@/lib/format";
 import { PERMISSIONS } from "@/lib/permissions";
 
 type Role = Out["admin"]["roles"]["roles"][number];
@@ -82,24 +83,12 @@ function Roles() {
   );
 }
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((label, i) => ({ value: String(i), label }));
-const SITE: Field[] = [{ name: "name", label: "Name", required: true }, { name: "address", label: "Address" }, { name: "startTime", label: "Work starts", type: "time", required: true }, { name: "endTime", label: "Work ends", type: "time", required: true }, { name: "weekend", label: "Weekly holidays", type: "multi", options: DAYS }, { name: "graceMin", label: "Late after (minutes)", type: "number" }, { name: "lat", label: "Latitude", type: "number" }, { name: "lng", label: "Longitude", type: "number" }, { name: "radiusM", label: "Clock-in distance (metres)", type: "number", required: true }, { name: "isFactory", label: "It is a factory", type: "switch" }];
-const COMPANY: Field[] = [{ name: "name", label: "Name", required: true }, { name: "short", label: "Short name", required: true }, { name: "work", label: "What it does" }, { name: "address", label: "Address" }, { name: "netProfit", label: "Net profit last year", type: "money", hint: "Used for the 5% workers' profit share" }];
 function Company({ s }: { s: Settings }) {
   const save = api.admin.saveCompany.useMutation();
-  const site = api.admin.saveSite.useMutation();
-  const company = api.admin.saveCompanyRow.useMutation();
-  const dept = api.admin.saveDepartment.useMutation();
-  const sendSite = (id?: string) => (v: Values) => site.mutateAsync({ id, name: v.name, address: v.address, startTime: v.startTime, endTime: v.endTime, weekend: v.weekend.map(Number), graceMin: v.graceMin ?? 0, lat: v.lat ?? null, lng: v.lng ?? null, radiusM: v.radiusM, isFactory: v.isFactory });
-  const sendCompany = (id?: string) => (v: Values) => company.mutateAsync({ id, name: v.name, short: v.short, work: v.work, address: v.address, netProfit: v.netProfit ?? 0 });
   return (
     <>
-      <Panel title="Company details"><Form pending={save.isPending} initial={s.company} fields={[{ name: "name", label: "Name", required: true }, { name: "tagline", label: "Line under the name" }, { name: "address", label: "Address" }, { name: "noticeDays", label: "Notice period (days)", type: "number", required: true }]} onSubmit={(v) => save.mutate({ name: v.name, tagline: v.tagline, address: v.address, noticeDays: v.noticeDays })} /></Panel>
-      <Panel title="Sites" flush action={<FormButton size="sm" variant="outline" title="Add a site" fields={SITE} initial={{ startTime: "09:00", endTime: "18:00", weekend: ["5"], graceMin: 10, radiusM: 200 }} onSubmit={sendSite()}><Plus />Add</FormButton>}><DataTable rows={s.sites} columns={[{ key: "n", head: "Site", cell: (x) => <span><span className="font-medium">{x.name}</span><span className="block text-xs text-muted-foreground">{x.address}</span></span>, value: (x) => x.name }, { key: "h", head: "Hours", cell: (x) => `${x.startTime} to ${x.endTime}`, value: (x) => x.startTime }, { key: "w", head: "Weekly holiday", cell: (x) => x.weekend.map((d) => DAYS[d].label).join(", ") }, { key: "g", head: "Clock-in area", cell: (x) => (x.lat ? `${num(x.radiusM)} m` : "Not set") }, { key: "x", head: "", right: true, cell: (x) => <FormButton size="icon-sm" variant="ghost" title={`Edit ${x.name}`} fields={SITE} initial={{ ...x, weekend: x.weekend.map(String) }} onSubmit={sendSite(x.id)}><Pencil /><span className="sr-only">Edit</span></FormButton> }]} /></Panel>
-      <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-        <Panel title="Companies" flush action={<FormButton size="sm" variant="outline" title="Add a company" fields={COMPANY} initial={{ netProfit: 0 }} onSubmit={sendCompany()}><Plus />Add</FormButton>}><DataTable rows={s.companies} columns={[{ key: "n", head: "Company", cell: (x) => <span><span className="font-medium">{x.name}</span><span className="block text-xs text-muted-foreground">{x.work}</span></span>, value: (x) => x.name }, { key: "p", head: "Net profit", right: true, cell: (x) => (x.netProfit ? taka(x.netProfit) : ""), value: (x) => x.netProfit }, { key: "x", head: "", right: true, cell: (x) => <FormButton size="icon-sm" variant="ghost" title={`Edit ${x.short}`} fields={COMPANY} initial={x} onSubmit={sendCompany(x.id)}><Pencil /><span className="sr-only">Edit</span></FormButton> }]} /></Panel>
-        <Panel title="Departments" action={<FormButton size="sm" variant="outline" title="Add a department" columns={1} fields={[{ name: "name", label: "Name", required: true }]} onSubmit={(v) => dept.mutateAsync({ name: v.name })}><Plus />Add</FormButton>}><ul className="divide-y text-sm">{s.departments.map((d) => <li key={d.id} className="flex items-center justify-between py-1.5">{d.name}<FormButton size="icon-xs" variant="ghost" title="Rename department" columns={1} fields={[{ name: "name", label: "Name", required: true }]} initial={d} onSubmit={(v) => dept.mutateAsync({ id: d.id, name: v.name })}><Pencil /><span className="sr-only">Rename {d.name}</span></FormButton></li>)}</ul></Panel>
-      </div>
+      <Panel title="Group details" hint="Shown in the menu and on the careers page"><Form pending={save.isPending} initial={s.company} fields={[{ name: "name", label: "Name", required: true }, { name: "tagline", label: "Line under the name" }, { name: "address", label: "Address" }, { name: "noticeDays", label: "Notice period (days)", type: "number", required: true }]} onSubmit={(v) => save.mutate({ name: v.name, tagline: v.tagline, address: v.address, noticeDays: v.noticeDays })} /></Panel>
+      <Panel title="Companies, departments and sites" hint="These have their own page now"><Button asChild variant="outline"><Link href="/companies"><Building2 />Open Companies</Link></Button></Panel>
     </>
   );
 }

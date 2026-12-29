@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { type AnyPgColumn, boolean, date, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /* Column helpers shared by every schema file. Money is stored as whole taka. */
 export const id = () => uuid().primaryKey().defaultRandom();
@@ -17,6 +17,14 @@ export const companies = pgTable("companies", {
   address: text().notNull().default(""),
   color: text().notNull().default("violet"),
   netProfit: integer().notNull().default(0),
+  phone: text().notNull().default(""),
+  email: text().notNull().default(""),
+  website: text().notNull().default(""),
+  tradeLicence: text().notNull().default(""),
+  /** VAT registration (BIN). */
+  bin: text().notNull().default(""),
+  /** A closed company takes no new people. Its history stays. */
+  closed: boolean().notNull().default(false),
 });
 
 export const sites = pgTable("sites", {
@@ -33,7 +41,20 @@ export const sites = pgTable("sites", {
   isFactory: boolean().notNull().default(false),
 });
 
+/** One shared list of names, so a department can be compared across companies. */
 export const departments = pgTable("departments", { id: id(), name: text().notNull().unique() });
+
+/** The departments and sites each company uses. */
+export const companyDepartments = pgTable(
+  "company_departments",
+  { companyId: uuid().notNull().references(() => companies.id, { onDelete: "cascade" }), departmentId: uuid().notNull().references(() => departments.id, { onDelete: "cascade" }) },
+  (t) => [primaryKey({ columns: [t.companyId, t.departmentId] })],
+);
+export const companySites = pgTable(
+  "company_sites",
+  { companyId: uuid().notNull().references(() => companies.id, { onDelete: "cascade" }), siteId: uuid().notNull().references(() => sites.id, { onDelete: "cascade" }) },
+  (t) => [primaryKey({ columns: [t.companyId, t.siteId] })],
+);
 
 export const roles = pgTable("roles", {
   id: text().primaryKey(),

@@ -3,7 +3,7 @@
 import { CheckCircle2, Mail, Plug, PlugZap, Send, Unplug, UserPlus, XCircle } from "lucide-react";
 import { useState } from "react";
 import { FormButton, Modal } from "@/components/kit/form";
-import { useMe, useOrg } from "@/components/kit/org";
+import { useMe } from "@/components/kit/org";
 import { Chip, Confirm, Load, Page, PageTabs, Panel, Status } from "@/components/kit/page";
 import { DataTable } from "@/components/kit/table";
 import { Button } from "@/components/ui/button";
@@ -11,18 +11,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { api, type Out } from "@/lib/api";
 import { fmtDateTime } from "@/lib/dates";
 import { plural } from "@/lib/format";
+import { usePlaceFields } from "../companies/place";
 
 type Item = Out["tech"]["integrations"]["items"][number];
 type Found = Out["tech"]["directory"]["people"];
 function Import({ people, onClose }: { people: Found; onClose: () => void }) {
-  const org = useOrg();
+  const place = usePlaceFields()();
   const [pick, setPick] = useState(() => new Set(people.map((p) => p.email)));
   const go = api.tech.importPeople.useMutation({ onSuccess: onClose });
   const flip = (e: string) => setPick((s) => { const n = new Set(s); if (!n.delete(e)) n.add(e); return n; });
   return (
     <Modal open wide onClose={onClose} title={`${plural(people.length, "person", "people")} not in Impala HRM yet`}>
       <ul className="thin-scroll max-h-72 divide-y overflow-y-auto rounded-xl border">{people.map((p) => <li key={p.email}><label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted"><Checkbox checked={pick.has(p.email)} onCheckedChange={() => flip(p.email)} /><span className="flex-1 font-medium">{p.name}<span className="block text-xs font-normal text-muted-foreground">{p.email}</span></span>{p.title}</label></li>)}</ul>
-      <FormButton disabled={!pick.size} title={`Add ${plural(pick.size, "person", "people")}`} columns={1} submit="Add them" fields={[{ name: "companyId", label: "Company", type: "select", required: true, options: org.companyOptions }, { name: "departmentId", label: "Department", type: "select", required: true, options: org.deptOptions }, { name: "siteId", label: "Site", type: "select", required: true, options: org.siteOptions }]} onSubmit={(v) => go.mutateAsync({ people: people.filter((p) => pick.has(p.email)).map((p) => ({ ...p, title: p.title.slice(0, 200) })), companyId: v.companyId, departmentId: v.departmentId, siteId: v.siteId })}><UserPlus />Add {pick.size} as employees</FormButton>
+      <FormButton disabled={!pick.size} title={`Add ${plural(pick.size, "person", "people")}`} columns={1} submit="Add them" fields={[place.company, place.department, place.site]} onSubmit={(v) => go.mutateAsync({ people: people.filter((p) => pick.has(p.email)).map((p) => ({ ...p, title: p.title.slice(0, 200) })), companyId: v.companyId, departmentId: v.departmentId, siteId: v.siteId })}><UserPlus />Add {pick.size} as employees</FormButton>
     </Modal>
   );
 }
